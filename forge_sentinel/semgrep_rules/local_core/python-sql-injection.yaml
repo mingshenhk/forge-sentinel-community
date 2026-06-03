@@ -1,0 +1,57 @@
+rules:
+  - id: python-sql-injection-string-concat
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $CURSOR.execute("..." + $INPUT + "...")
+          - pattern: |
+              $CURSOR.execute("...".format($INPUT))
+          - pattern: |
+              $CURSOR.execute(f"...{$INPUT}...")
+          - pattern: |
+              $CURSOR.execute('...' % $INPUT)
+          - pattern: |
+              $CONNECTION.execute("..." + $INPUT + "...")
+          - pattern: |
+              $DB.execute("..." + $INPUT + "...")
+      - metavariable-regex:
+          metavariable: $INPUT
+          regex: (?!.*(?:\.format\(|f['\"]|%\s*\(\)).*)
+    message: >
+      Possible SQL injection: string concatenation in SQL query.
+      Use parameterized queries ($1, %s, ? placeholders) to prevent injection.
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-89"
+      owasp: "A03: Injection"
+      source_rule_id: "sql_injection"
+
+  - id: python-sql-raw-django
+    patterns:
+      - pattern: |
+          $MODEL.objects.raw($QUERY)
+    message: >
+      Raw SQL query in Django ORM. If $QUERY contains any user-controlled
+      input, it may be vulnerable to SQL injection.
+    severity: ERROR
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-89"
+      source_rule_id: "sql_injection"
+
+  - id: python-sql-execute-raw
+    patterns:
+      - pattern: |
+          $CON.executescript($SQL)
+    message: >
+      Raw SQL script execution. If $SQL is built from user input,
+      this could lead to SQL injection.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-89"
+      source_rule_id: "sql_injection"

@@ -1,0 +1,78 @@
+rules:
+  - id: hardcoded-aws-key
+    pattern-either:
+      - pattern-regex: "AKIA[0-9A-Z]{16}"
+      - pattern-regex: "ASIA[0-9A-Z]{16}"
+    message: >
+      Hardcoded AWS Access Key ID detected.
+      AWS credentials should never be hardcoded. Use environment variables
+      or AWS IAM roles instead.
+    severity: ERROR
+    languages:
+      - generic
+    metadata:
+      cwe: "CWE-798"
+      source_rule_id: "secrets_credentials"
+
+  - id: hardcoded-private-key
+    pattern-either:
+      - pattern-regex: "-----BEGIN (RSA|EC|DSA|OPENSSH|PRIVATE) KEY-----"
+    message: >
+      Hardcoded private key detected.
+      Private keys should never be stored in source code.
+      Use a secrets manager or environment variables.
+    severity: ERROR
+    languages:
+      - generic
+    metadata:
+      cwe: "CWE-798"
+      source_rule_id: "secrets_credentials"
+
+  - id: hardcoded-connection-string
+    pattern-either:
+      - pattern-regex: "(?:mysql|postgres|mongodb|redis)://[^:]+:[^@]+@"
+    message: >
+      Hardcoded database connection string with credentials.
+      Database credentials should be stored in environment variables
+      or a secrets manager, not in source code.
+    severity: ERROR
+    languages:
+      - generic
+    metadata:
+      cwe: "CWE-798"
+      source_rule_id: "secrets_credentials"
+
+  - id: ssrf-requests
+    patterns:
+      - pattern-either:
+          - pattern: requests.get($URL, ...)
+          - pattern: requests.post($URL, ...)
+          - pattern: requests.put($URL, ...)
+          - pattern: requests.request($METHOD, $URL, ...)
+      - pattern-not-regex: .*(?:https?://[a-zA-Z0-9.-]+\.(com|org|net|io|dev)/.*).*
+    message: >
+      HTTP request to a dynamic URL. If $URL is user-controlled,
+      this could be a Server-Side Request Forgery (SSRF) vulnerability.
+      Validate and restrict URLs to an allowlist.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-918"
+      owasp: "A10: Server-Side Request Forgery"
+      source_rule_id: "ssrf"
+
+  - id: dangerous-import
+    pattern-either:
+      - pattern: import pickle
+      - pattern: import shelve
+      - pattern: import marshal
+    message: >
+      Dangerous module import. These modules can execute arbitrary code
+      when loading untrusted data. Review usage carefully.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-502"
+      source_rule_id: "unsafe_deserialization"

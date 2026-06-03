@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vulnerable-demo
+spec:
+  containers:
+    - name: app
+      image: ubuntu:latest
+      securityContext:
+        privileged: true
+      env:
+        - name: DEMO_SECRET
+          value: demo_secret_12345

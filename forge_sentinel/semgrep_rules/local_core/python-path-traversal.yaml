@@ -1,0 +1,49 @@
+rules:
+  - id: python-path-traversal-open
+    patterns:
+      - pattern: open($PATH, ...)
+      - metavariable-regex:
+          metavariable: $PATH
+          regex: (?!.*(?:os\.path\.join|pathlib|secure_filename|safe_join|resolve)).*
+    message: >
+      Potential path traversal: file open operation.
+      If $PATH contains user-controlled input, an attacker could read/write
+      arbitrary files. Use os.path.realpath() and validate the path.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-22"
+      source_rule_id: "path_file_access"
+
+  - id: python-path-traversal-shutil
+    patterns:
+      - pattern-either:
+          - pattern: shutil.copy($SRC, $DST)
+          - pattern: shutil.move($SRC, $DST)
+          - pattern: shutil.rmtree($PATH)
+          - pattern: os.remove($PATH)
+          - pattern: os.unlink($PATH)
+    message: >
+      File operation with potentially user-controlled path.
+      Ensure the path is validated and restricted to the expected directory.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-22"
+      source_rule_id: "path_file_access"
+
+  - id: python-unsafe-tempfile
+    pattern-either:
+      - pattern: tempfile.mktemp(...)
+      - pattern: tempfile.NamedTemporaryFile(delete=False)
+    message: >
+      Unsafe temporary file usage. tempfile.mktemp() is vulnerable to
+      TOCTOU race conditions. Use tempfile.TemporaryFile() or mkstemp().
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-377"
+      source_rule_id: "unsafe_temp_file"

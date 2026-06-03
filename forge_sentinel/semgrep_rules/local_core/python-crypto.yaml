@@ -1,0 +1,68 @@
+rules:
+  - id: python-weak-hash
+    pattern-either:
+      - pattern: hashlib.md5(...)
+      - pattern: hashlib.sha1(...)
+      - pattern: |
+          Cryptodome.Hash.MD5.new(...)
+      - pattern: |
+          Cryptodome.Hash.SHA.new(...)
+    message: >
+      Weak cryptographic hash function detected.
+      MD5 and SHA-1 are not collision-resistant. Use SHA-256 or SHA-3 instead.
+      (Note: okay for non-security uses like checksums or cache keys.)
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-327"
+      source_rule_id: "weak_crypto"
+
+  - id: python-weak-cipher
+    pattern-either:
+      - pattern: Cryptodome.Cipher.DES.new(...)
+      - pattern: Cryptodome.Cipher.ARC4.new(...)
+      - pattern: Cryptodome.Cipher.Blowfish.new(...)
+    message: >
+      Weak encryption algorithm detected.
+      DES, RC4, and Blowfish are considered insecure. Use AES-256-GCM instead.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-327"
+      source_rule_id: "weak_crypto"
+
+  - id: python-insecure-random
+    patterns:
+      - pattern-either:
+          - pattern: random.random(...)
+          - pattern: random.randint(...)
+          - pattern: random.choice(...)
+          - pattern: random.sample(...)
+          - pattern: random.shuffle(...)
+          - pattern: random.randrange(...)
+      - pattern-not-regex: .*(?:test|mock|example|demo|sample).*
+    message: >
+      Insecure random generator used for security-sensitive purposes.
+      random module is not cryptographically secure.
+      Use secrets.SystemRandom or os.urandom() for security purposes.
+    severity: WARNING
+    languages:
+      - python
+    metadata:
+      cwe: "CWE-330"
+      source_rule_id: "insecure_random"
+
+  - id: python-import-subprocess
+    pattern: import subprocess
+    message: >
+      Subprocess module imported. Ensure all subprocess calls:
+      1. Use list arguments instead of shell strings
+      2. Avoid shell=True
+      3. Validate any user-controlled input
+    severity: INFO
+    languages:
+      - python
+    metadata:
+      source_rule_id: "command_execution"

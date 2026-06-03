@@ -1,0 +1,10 @@
+# Runtime install for ForgeSentinel Community.
+#
+# One command from a fresh GitHub clone:
+#   python -m pip install -r requirements.txt
+#
+# Semgrep is required. The final "-e ." also installs this project and
+# registers the forge-sentinel CLI command in editable mode.
+
+semgrep>=1.70.0
+-e .

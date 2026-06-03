@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forge-sentinel-community"
+version = "0.0.0+community"
+description = "ForgeSentinel Community: local-first SAST with Semgrep Community rules, CI gates, SARIF, baselines, and optional LLM verification"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "ForgeSentinel Contributors" }
+]
+requires-python = ">=3.10"
+keywords = ["security", "vulnerability", "scanning", "sast", "ai", "llm", "static-analysis", "local-first", "privacy"]
+dependencies = [
+    "semgrep>=1.70.0",
+]
+
+[project.scripts]
+forge-sentinel = "forge_sentinel.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["forge_sentinel*"]
+
+[tool.setuptools.package-data]
+forge_sentinel = ["semgrep_rules/**/*.yaml", "semgrep_rules/**/*.yml", "semgrep_rules/**/*.disabled", "semgrep_rules/**/*.json", "semgrep_rules/**/*.md"]

@@ -1,0 +1,21 @@
+# ForgeSentinel ignore file examples.
+# Copy to .forge-sentinel-ignore in your project root.
+
+# Ignore all findings in generated files:
+generated/**
+dist/**
+
+# Ignore a finding at one exact line:
+# app/legacy.py:42
+
+# Ignore by issue type glob:
+# issue:*Debug*Exposure*
+
+# Ignore by CWE:
+# cwe:*CWE-798*
+
+# Ignore by rule/evidence hint glob:
+# rule:*subprocess*
+
+# Ignore by stable finding key shown in reports:
+# finding:0123456789abcdef01234567

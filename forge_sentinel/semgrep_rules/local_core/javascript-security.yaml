@@ -1,0 +1,119 @@
+rules:
+  - id: node-child-process
+    pattern-either:
+      - pattern: child_process.exec(...)
+      - pattern: child_process.execSync(...)
+      - pattern: |
+          child_process.spawn(..., { shell: true })
+      - pattern: |
+          child_process.spawnSync(..., { shell: true })
+      - pattern: child_process.execFile(...)
+      - pattern: child_process.fork(...)
+      - pattern: |
+          require("child_process").exec(...)
+      - pattern: |
+          require("child_process").execSync(...)
+    message: >
+      Child process execution detected.
+      If arguments contain user input, this could lead to command injection.
+      Use child_process.execFile() with string arguments or validate inputs.
+    severity: ERROR
+    languages:
+      - javascript
+      - typescript
+    metadata:
+      cwe: "CWE-78"
+      owasp: "A03: Injection"
+      source_rule_id: "node_child_process"
+
+  - id: node-eval-vm
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: |
+          new Function(...)
+      - pattern: |
+          vm.runInThisContext(...)
+      - pattern: |
+          vm.runInNewContext(...)
+      - pattern: |
+          vm.Script(...)
+    message: >
+      Dynamic code execution detected.
+      eval(), new Function(), and vm.* can execute arbitrary code.
+      Avoid using these with untrusted input.
+    severity: ERROR
+    languages:
+      - javascript
+      - typescript
+    metadata:
+      cwe: "CWE-94"
+      source_rule_id: "node_eval_vm"
+
+  - id: node-unsafe-deserialize
+    patterns:
+      - pattern: |
+          $PKG.unserialize(...)
+      - pattern-not: |
+          JSON.parse(...)
+    message: >
+      Potential unsafe deserialization.
+      Node-serialize and similar packages can execute arbitrary code
+      during deserialization. Prefer JSON.parse() for untrusted data.
+    severity: ERROR
+    languages:
+      - javascript
+      - typescript
+    metadata:
+      cwe: "CWE-502"
+      source_rule_id: "node_deserialization"
+      source: "https://www.npmjs.com/package/node-serialize"
+
+  - id: node-prototype-pollution
+    pattern-either:
+      - pattern: |
+          Object.assign($OBJ, $SOURCE)
+      - pattern: |
+          _.merge($OBJ, $SOURCE)
+      - pattern: |
+          lodash.merge($OBJ, $SOURCE)
+      - pattern: |
+          merge($OBJ, $SOURCE)
+      - pattern: |
+          deepmerge($OBJ, $SOURCE)
+    message: >
+      Potential prototype pollution vulnerability.
+      When merging objects from untrusted sources, an attacker could
+      pollute Object.prototype leading to various security issues.
+    severity: WARNING
+    languages:
+      - javascript
+      - typescript
+    metadata:
+      cwe: "CWE-1321"
+      source_rule_id: "node_proto_pollution"
+
+  - id: node-path-traversal
+    patterns:
+      - pattern: |
+          fs.readFile($PATH, ...)
+      - pattern: |
+          fs.readFileSync($PATH, ...)
+      - pattern: |
+          fs.writeFile($PATH, ...)
+      - pattern: |
+          fs.writeFileSync($PATH, ...)
+      - pattern: |
+          fs.createReadStream($PATH, ...)
+      - pattern: |
+          fs.createWriteStream($PATH, ...)
+      - pattern-not-regex: .*(?:path\.(join|resolve|normalize)|__dirname|__filename).*
+    message: >
+      File system operation with potentially user-controlled path.
+      Ensure the path is normalized and validated to prevent path traversal.
+    severity: WARNING
+    languages:
+      - javascript
+      - typescript
+    metadata:
+      cwe: "CWE-22"
+      source_rule_id: "node_path_file"

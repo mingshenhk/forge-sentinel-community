@@ -1,0 +1,16 @@
+{
+  "source": "https://github.com/semgrep/semgrep-rules",
+  "type": "Semgrep Community Edition rules snapshot",
+  "license": "Semgrep Rules License v1.0",
+  "upstream_ref": "develop",
+  "upstream_commit": "unknown-from-downloaded-develop-archive",
+  "vendored_at": "2026-06-02T12:15:24Z",
+  "manifest_regenerated_at": "2026-06-03T10:27:26Z",
+  "included_paths": "all upstream YAML/YML files that look like Semgrep CE rule files, excluding tests/fixtures/tooling and upstream ai/ Agent/MCP rules reserved for commercial packs",
+  "snapshot_active_rule_files": 1939,
+  "packaged_active_rule_files_total": 1945,
+  "disabled_rule_files": 38,
+  "snapshot_content_sha256": "2b645d68a8c1bffcce1f63da2eabd5f824a64be6ca867c2a6b9153e39e45c919",
+  "packaged_content_sha256": "27434e1c7cbbf39bd9cef26c8c6fe6809287ad338a974bf57175f410b24d393d",
+  "quarantine_policy": "*.disabled files are kept for traceability and are not executed by Semgrep."
+}

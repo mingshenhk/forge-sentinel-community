@@ -1,0 +1,17 @@
+{
+  "active_rule_files_after_release_cleanup": 1945,
+  "disabled_rule_files": 38,
+  "quarantined_this_cleanup": [],
+  "semgrep_checked": false,
+  "note": "Community release validation report after removing Agent/MCP-specific upstream ai/ rules. Run scripts/validate_semgrep_rules.py --quarantine-invalid on the release machine for a Semgrep-backed validation pass.",
+  "additional_cleanup": "Disabled upstream *.test.yaml/*.test.yml fixture files and removed commercial-pack Agent/MCP upstream ai/ rules from the Community package.",
+  "packaged_active_rule_files_total": 1945,
+  "snapshot_active_rule_files": 1939,
+  "report_regenerated_at": "2026-06-03T00:00:00Z",
+  "snapshot_active_rule_files_after_release_cleanup": 1939,
+  "manifest_regenerated_at": "2026-06-03T10:27:26Z",
+  "removed_from_community_release": {
+    "agent_mcp_and_ai_snapshot_entries_removed": 101,
+    "reason": "Agent/MCP-specific and upstream AI best-practice rules are reserved for commercial Pro/Team packages and are not shipped in the Community release."
+  }
+}
